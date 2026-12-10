@@ -1,0 +1,31 @@
+<%- include('../partials/head', { title: 'Sign up', wide: true }) %>
+<div class="auth">
+  <aside class="auth-art">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <h2>Set up your club in two minutes.</h2>
+    <ul>
+      <li><%- icon('layout') %> Build a landing page without writing code</li>
+      <li><%- icon('form') %> Ask guests exactly what you need to know</li>
+      <li><%- icon('qr') %> Every guest gets a QR ticket</li>
+      <li><%- icon('shield') %> Your guest list stays private to your account</li>
+    </ul>
+  </aside>
+  <section class="auth-form"><div class="inner">
+    <h1>Create your organization</h1>
+    <p class="muted">Free forever. One account can run as many events as you like.</p>
+    <form method="post" action="/signup" enctype="multipart/form-data" data-loading>
+      <div class="form-grid">
+        <%- include('../partials/input', { name: 'name', label: 'Organization name', type: 'text', required: true, attrs: 'maxlength="100" autocomplete="organization"' }) %>
+        <%- include('../partials/input', { name: 'email', label: 'Email', type: 'email', required: true, attrs: 'maxlength="254" autocomplete="email"' }) %>
+        <%- include('../partials/input', { name: 'phone', label: 'Phone', type: 'tel', required: true, attrs: 'maxlength="25" autocomplete="tel" pattern="\\+?[0-9\\s\\-\\(\\)]{7,20}" title="Digits, spaces, + - ( ) only"' }) %>
+        <%- include('../partials/input', { name: 'logo', label: 'Logo (optional)', type: 'file', hint: 'PNG, JPG, WebP or GIF, up to 3 MB' }) %>
+        <%- include('../partials/input', { name: 'password', label: 'Password', type: 'password', required: true, hint: 'At least 8 characters with a letter and a number', attrs: 'minlength="8" maxlength="72" autocomplete="new-password"' }) %>
+        <%- include('../partials/input', { name: 'confirm_password', label: 'Confirm password', type: 'password', required: true, attrs: 'minlength="8" maxlength="72" autocomplete="new-password"' }) %>
+      </div>
+      <%- include('../partials/input', { name: 'description', label: 'About your organization (optional)', type: 'textarea', attrs: 'maxlength="1000"' }) %>
+      <button class="btn btn-lg" type="submit" style="width:100%">Create account</button>
+    </form>
+    <p class="muted center mt">Already have an account? <a href="/login">Log in</a></p>
+  </div></section>
+</div>
+<%- include('../partials/foot') %>

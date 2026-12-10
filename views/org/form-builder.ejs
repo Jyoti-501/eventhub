@@ -1,0 +1,20 @@
+<%- include('../partials/head', { title: 'Registration form · ' + event.name }) %>
+<%- include('../partials/event-steps', { active: 'form' }) %>
+
+<div class="builder-bar">
+  <div><strong>Registration form builder</strong> <span class="status-text" id="status">No changes yet</span></div>
+  <div class="row gap">
+    <a class="btn btn-ghost btn-sm" href="/org/events/<%= event.id %>/preview#register" target="_blank" rel="noopener"><%- icon('eye') %> Preview</a>
+    <button class="btn btn-sm" type="button" id="save-btn">Save form</button>
+    <a class="btn btn-ghost btn-sm" href="/org/events/<%= event.id %>/tickets">Next: tickets</a>
+  </div>
+</div>
+
+<div class="alert alert-warn small">Full name, email and ticket category are always collected. Add anything else you need below.</div>
+<% if (hasRegs) { %><div class="alert alert-warn small">This event already has registrations. Removed fields stay visible on past registrations and in the CSV export.</div><% } %>
+
+<noscript><div class="alert alert-error">The builder needs JavaScript enabled.</div></noscript>
+<div id="builder"><div class="empty">Loading builder…</div></div>
+
+<script type="application/json" id="builder-data"><%- safeJson(builder) %></script>
+<%- include('../partials/foot', { scripts: ['/js/builder-common.js', '/js/form-builder.js'] }) %>

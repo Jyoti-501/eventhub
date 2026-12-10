@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14123b">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>EventHub</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<% const currentOrg = locals.currentOrg, currentAdmin = locals.currentAdmin; %>
+<%- include('icons') %>
+<header class="topbar">
+  <div class="container bar">
+    <a class="brand" href="<%= currentOrg ? '/org' : (currentAdmin ? '/admin' : '/') %>"><img src="/img/logo.svg" alt="" width="38" height="38">eventhub</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" data-nav-toggle>☰</button>
+    <nav class="nav" id="nav">
+      <% if (currentOrg) { %>
+        <a href="/org">Dashboard</a>
+        <a href="/org/events">My events</a>
+        <a class="btn btn-sm btn-mar" href="/org/events/new"><%- icon('plus') %> New event</a>
+        <form method="post" action="/logout" class="inline"><button class="link" type="submit">Log out</button></form>
+      <% } else if (currentAdmin) { %>
+        <a href="/admin">Admin panel</a>
+        <form method="post" action="/admin/logout" class="inline"><button class="link" type="submit">Log out</button></form>
+      <% } else { %>
+        <a href="/">Events</a>
+        <a href="/login">Log in</a>
+        <a class="btn btn-sm btn-mar" href="/signup">Sign up free</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main class="<%= locals.wide ? 'page-wide' : 'container page' %>">
+<% if (!locals.wide) { %><%- include('flash') %><% } %>

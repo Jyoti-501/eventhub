@@ -1,0 +1,23 @@
+<%# Reusable labelled input. Locals: name, label, type (text|email|tel|password|date|time|number|textarea|select|file), values, errors, required, hint, attrs, options %>
+<%
+  const _v = (locals.values && locals.values[name] != null) ? locals.values[name] : '';
+  const _err = locals.errors && locals.errors[name];
+  const _attrs = locals.attrs || '';
+%>
+<div class="field <%= _err ? 'has-error' : '' %>">
+  <label for="<%= name %>"><%= label %><% if (locals.required) { %> <span class="req" title="required">*</span><% } %></label>
+  <% if (type === 'textarea') { %>
+    <textarea id="<%= name %>" name="<%= name %>" <%- locals.required ? 'required' : '' %> <%- _attrs %>><%= _v %></textarea>
+  <% } else if (type === 'select') { %>
+    <select id="<%= name %>" name="<%= name %>" <%- locals.required ? 'required' : '' %>>
+      <option value="">Select…</option>
+      <% (locals.options || []).forEach(function (o) { %><option value="<%= o %>" <%= String(_v) === String(o) ? 'selected' : '' %>><%= o %></option><% }) %>
+    </select>
+  <% } else if (type === 'file') { %>
+    <input id="<%= name %>" name="<%= name %>" type="file" accept="image/png,image/jpeg,image/webp,image/gif" <%- _attrs %>>
+  <% } else { %>
+    <input id="<%= name %>" name="<%= name %>" type="<%= type %>" value="<%= type === 'password' ? '' : _v %>" <%- locals.required ? 'required' : '' %> <%- _attrs %>>
+  <% } %>
+  <% if (locals.hint) { %><div class="hint"><%= hint %></div><% } %>
+  <% if (_err) { %><div class="field-error"><%= _err %></div><% } %>
+</div>

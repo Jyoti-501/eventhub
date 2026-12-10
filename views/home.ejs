@@ -1,0 +1,99 @@
+<%- include('partials/head', { title: 'Free event pages and registrations', wide: true }) %>
+<% if (locals.flash) { %><div class="container" style="padding-top:18px"><%- include('partials/flash') %></div><% } %>
+
+<section class="home-hero">
+  <div class="container">
+    <div>
+      <h1>Fill the hall.</h1>
+      <p class="lead">Give your fest, hackathon or workshop its own page. Build it in minutes, collect registrations, and hand every guest a QR ticket. Free for every club and college.</p>
+      <div class="hero-cta">
+        <a class="btn btn-lg" href="/signup">Create your event page</a>
+        <a class="btn btn-lg btn-ghost" href="#live">See live events</a>
+      </div>
+    </div>
+    <div class="hero-stage" aria-hidden="true">
+      <span class="disc d1"></span><span class="disc d2"></span><span class="disc d3"></span>
+      <div class="hero-ticket">
+        <div class="sticker"><img src="/img/burst.svg" alt=""><span>100%<br>free</span></div>
+        <div class="tix-wrap" style="margin:0">
+          <div class="tix">
+            <img class="art" src="/img/cat/conference.svg" alt="">
+            <div class="t-body">
+              <h3>TechFest 2027</h3>
+              <div class="meta" style="flex-direction:column;gap:6px">
+                <span><%- icon('calendar') %> 20 Mar 2027, 10:00 AM</span>
+                <span><%- icon('pin') %> Main Auditorium, Mohali</span>
+              </div>
+            </div>
+            <div class="t-foot"><div><strong>Student Pass</strong><span class="small muted">Admit one</span></div><img src="/img/qr-deco.svg" alt=""></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-ink">
+  <div class="container">
+    <h2 class="big">From idea to full house in four steps.</h2>
+    <div class="steps4">
+      <div><span class="n">1</span><h3>Sign up your club</h3><p>One account for your organization, with a private dashboard for every event.</p></div>
+      <div><span class="n">2</span><h3>Build the page</h3><p>Pick a template, add speakers, schedule and sponsors, set your colors and fonts.</p></div>
+      <div><span class="n">3</span><h3>Choose what to ask</h3><p>Design the registration form and set ticket types with seat limits.</p></div>
+      <div><span class="n">4</span><h3>Share the link</h3><p>Publish and share one clean link. Seats count down and close on their own.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="container">
+    <h2 class="big">Everything an organizer needs, nothing they don't.</h2>
+    <div class="bento">
+      <div class="b-a"><%- icon('layout') %><h3>A landing page without code</h3><p>Three templates, drag-free section ordering, your colors, your fonts, your banner. Preview before anyone sees it.</p><div class="mini" aria-hidden="true"><span></span><span></span><span></span></div></div>
+      <div class="b-b"><%- icon('form') %><h3>Your own form</h3><p>Nine field types with rules for each.</p></div>
+      <div class="b-c"><%- icon('ticket') %><h3>Ticket types</h3><p>General, Student, VIP, with seats for each.</p></div>
+      <div class="b-d"><%- icon('qr') %><h3>QR tickets</h3><p>Every guest gets one by email.</p></div>
+      <div class="b-e"><%- icon('chart') %><h3>Live numbers</h3><p>Search guests, filter and export to CSV.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="live" style="padding-top:0">
+  <div class="container">
+    <div class="section-title"><h2 class="big" style="margin:0">Happening soon</h2></div>
+    <% if (!events.length) { %>
+      <div class="card empty">
+        <img class="art" src="/img/cat/other.svg" alt="" style="border-radius:50%;object-fit:cover">
+        <h2>No public events yet</h2>
+        <p>Publish yours and it shows up here first.</p>
+        <a class="btn" href="/signup">Create an event</a>
+      </div>
+    <% } else { %>
+      <div class="grid grid-3">
+        <% events.forEach(function (e) { %>
+          <a class="card event-card" href="/event/<%= e.slug %>">
+            <img src="<%= artFor(e) %>" alt="" loading="lazy">
+            <div class="body">
+              <span class="tag"><%= e.category %></span>
+              <h3><%= e.name %></h3>
+              <div class="meta" style="flex-direction:column;gap:4px;margin:0">
+                <span><%- icon('calendar') %> <%= fmtDate(e.event_date) %>, <%= fmtTime(e.start_time) %></span>
+                <span><%- icon(e.mode === 'online' ? 'globe' : 'pin') %> <%= e.mode === 'online' ? 'Online' : e.venue %></span>
+              </div>
+              <span class="small muted" style="margin-top:auto;padding-top:8px">Hosted by <%= e.org_name %></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="container" style="padding-bottom:72px">
+  <div class="cta-band">
+    <span class="blob"></span>
+    <h2>Your next event deserves a front door.</h2>
+    <a class="btn btn-lg btn-mar" href="/signup">Start for free</a>
+  </div>
+</section>
+<%- include('partials/foot') %>

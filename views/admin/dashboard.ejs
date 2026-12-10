@@ -1,0 +1,57 @@
+<%- include('../partials/head', { title: 'Admin panel' }) %>
+<h1>Platform admin</h1>
+<div class="grid grid-4 mb">
+  <div class="card stat"><div class="num"><%= totals.orgs %></div><div class="lbl">Organizations (<%= totals.activeOrgs %> active)</div></div>
+  <div class="card stat"><div class="num"><%= totals.events %></div><div class="lbl">Events</div></div>
+  <div class="card stat"><div class="num"><%= totals.published %></div><div class="lbl">Live (published) events</div></div>
+  <div class="card stat"><div class="num"><%= totals.registrations %></div><div class="lbl">Registrations platform-wide</div></div>
+</div>
+
+<div class="card">
+  <h2>Organizations</h2>
+  <% if (!orgs.length) { %><div class="empty small">No organizations yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Events</th><th>Registrations</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <% orgs.forEach(function (o) { %>
+        <tr>
+          <td><strong><%= o.name %></strong><div class="muted small">Joined <%= fmtDate(o.created_at.slice(0, 10)) %></div></td>
+          <td><%= o.email %></td><td><%= o.phone %></td><td><%= o.event_count %></td><td><%= o.reg_count %></td>
+          <td><span class="badge <%= o.is_active ? 'badge-published' : 'badge-cancelled' %>"><%= o.is_active ? 'active' : 'deactivated' %></span></td>
+          <td class="right">
+            <form method="post" action="/admin/orgs/<%= o.id %>/toggle" class="inline" data-confirm="<%= o.is_active ? 'Deactivate this organization? They cannot log in and their events go offline.' : 'Activate this organization?' %>">
+              <button class="btn btn-sm <%= o.is_active ? 'btn-outline-danger' : 'btn-ghost' %>" type="submit"><%= o.is_active ? 'Deactivate' : 'Activate' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+
+<div class="card mt">
+  <h2>All events</h2>
+  <% if (!events.length) { %><div class="empty small">No events yet.</div><% } else { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Event</th><th>Organization</th><th>Date</th><th>Status</th><th>Registrations</th><th></th></tr></thead>
+    <tbody>
+      <% events.forEach(function (e) { %>
+        <tr>
+          <td><strong><%= e.name %></strong><div class="muted small">/event/<%= e.slug %></div></td>
+          <td><%= e.org_name %></td><td><%= fmtDate(e.event_date) %></td>
+          <td><span class="badge badge-<%= e.taken_down ? 'cancelled' : e.status %>"><%= e.taken_down ? 'taken down' : e.status %></span></td>
+          <td><%= e.reg_count %></td>
+          <td class="right">
+            <% if (e.status === 'published' || e.status === 'cancelled') { %><a class="btn btn-ghost btn-sm" href="/event/<%= e.slug %>" target="_blank" rel="noopener">View</a><% } %>
+            <form method="post" action="/admin/events/<%= e.id %>/takedown" class="inline" data-confirm="<%= e.taken_down ? 'Restore this event?' : 'Take this event down? It disappears from the public site immediately.' %>">
+              <button class="btn btn-sm <%= e.taken_down ? 'btn-ghost' : 'btn-outline-danger' %>" type="submit"><%= e.taken_down ? 'Restore' : 'Take down' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

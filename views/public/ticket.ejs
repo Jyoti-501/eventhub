@@ -1,0 +1,22 @@
+<%- include('../partials/head', { title: 'Ticket ' + reg.reg_code }) %>
+<div class="tix-wrap">
+  <div class="tix" style="--notch: 36%">
+    <div class="tix-top">
+      <img class="art" src="<%= artFor({ banner: reg.banner, category: reg.category }) %>" alt="">
+      <span class="kicker"><%- icon('ticket') %> Admit one, <%= reg.ticket_name %></span>
+      <h1><%= reg.event_name %></h1>
+      <div style="font-weight:600"><%= fmtDate(reg.event_date) %>, <%= fmtTime(reg.start_time) %> to <%= fmtTime(reg.end_time) %></div>
+      <div style="opacity:.9"><%= reg.mode === 'online' ? 'Online: ' : '' %><%= reg.venue %></div>
+    </div>
+    <div class="tix-body">
+      <img class="qr" src="/ticket/<%= reg.reg_code %>/qr.png" alt="QR code for <%= reg.reg_code %>" width="210" height="210">
+      <div class="code"><%= reg.reg_code %></div>
+      <p style="margin:14px 0 0"><strong><%= reg.name %></strong><br><span class="muted small"><%= reg.email %></span></p>
+    </div>
+  </div>
+</div>
+<div class="row gap wrap no-print" style="justify-content:center">
+  <button class="btn" type="button" data-print><%- icon('download') %> Print or save as PDF</button>
+  <a class="btn btn-ghost" href="/ticket/<%= reg.reg_code %>/qr.png" download="<%= reg.reg_code %>-qr.png">Download QR image</a>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,34 @@
+<%- include('../partials/head', { title: 'My events' }) %>
+<div class="page-head">
+  <h1>My events</h1>
+  <a class="btn" href="/org/events/new"><%- icon('plus') %> Create new event</a>
+</div>
+<% if (!events.length) { %>
+  <div class="card empty">
+    <img class="art" src="/img/cat/meetup.svg" alt="" style="border-radius:50%;object-fit:cover">
+    <h2>No events yet</h2><p>Your events will line up here.</p>
+    <a class="btn" href="/org/events/new"><%- icon('plus') %> Create your first event</a>
+  </div>
+<% } else { %>
+  <% events.forEach(function (e) { %>
+    <div class="event-row">
+      <%- dateStub(e.event_date) %>
+      <div class="body">
+        <div>
+          <a class="title" href="/org/events/<%= e.id %>"><%= e.name %></a>
+          <div class="meta">
+            <span><%- icon('ticket') %> <%= e.category %></span>
+            <span><%- icon(e.mode === 'online' ? 'globe' : 'pin') %> <%= e.mode === 'online' ? 'Online' : e.venue %></span>
+            <span><%- icon('users') %> <%= e.reg_count %> registered</span>
+          </div>
+        </div>
+        <div class="row gap">
+          <span class="badge badge-<%= e.taken_down ? 'cancelled' : e.status %>"><%= e.taken_down ? 'taken down' : e.status %></span>
+          <% if (e.reg_closed) { %><span class="badge badge-unpublished">registration closed</span><% } %>
+          <a class="btn btn-ghost btn-sm" href="/org/events/<%= e.id %>">Manage</a>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+<% } %>
+<%- include('../partials/foot') %>

@@ -1,0 +1,78 @@
+<%- include('../partials/head', { title: 'Dashboard' }) %>
+<div class="page-head">
+  <div>
+    <h1>Hi, <%= currentOrg.name %></h1>
+    <div class="muted">Here is how your events are doing.</div>
+  </div>
+  <a class="btn btn-lg" href="/org/events/new"><%- icon('plus') %> Create new event</a>
+</div>
+
+<div class="grid grid-3 mb">
+  <div class="card stat"><div class="num"><%= totals.events %></div><div class="lbl">Events created</div></div>
+  <div class="card stat"><div class="num"><%= totals.active %></div><div class="lbl">Live and upcoming</div></div>
+  <div class="card stat"><div class="num"><%= totals.registrations %></div><div class="lbl">Total registrations</div></div>
+</div>
+
+<% if (!totals.events) { %>
+  <div class="card empty">
+    <img class="art" src="/img/cat/workshop.svg" alt="" style="border-radius:50%;object-fit:cover">
+    <h2>Create your first event</h2>
+    <p>Details, landing page, form, tickets, publish. It takes about five minutes.</p>
+    <a class="btn btn-lg" href="/org/events/new"><%- icon('plus') %> Create event</a>
+  </div>
+<% } else { %>
+  <div class="grid grid-2">
+    <div>
+      <div class="section-title"><h2>Upcoming events</h2><a class="small" href="/org/events">View all</a></div>
+      <% if (!upcoming.length) { %><div class="card empty small">No upcoming events. <a href="/org/events/new">Create one</a>.</div><% } %>
+      <% upcoming.forEach(function (e) { %>
+        <div class="event-row">
+          <%- dateStub(e.event_date) %>
+          <div class="body">
+            <div>
+              <a class="title" href="/org/events/<%= e.id %>"><%= e.name %></a>
+              <div class="meta"><span><%- icon('users') %> <%= e.reg_count %> registered</span><span><%- icon('clock') %> <%= fmtTime(e.start_time) %></span></div>
+            </div>
+            <span class="badge badge-<%= e.taken_down ? 'cancelled' : e.status %>"><%= e.taken_down ? 'taken down' : e.status %></span>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <div>
+      <div class="section-title"><h2>Past events</h2></div>
+      <% if (!past.length) { %><div class="card empty small">Nothing here yet. Finished events show up here.</div><% } %>
+      <% past.forEach(function (e) { %>
+        <div class="event-row">
+          <%- dateStub(e.event_date) %>
+          <div class="body">
+            <div>
+              <a class="title" href="/org/events/<%= e.id %>"><%= e.name %></a>
+              <div class="meta"><span><%- icon('users') %> <%= e.reg_count %> registered</span></div>
+            </div>
+            <span class="badge badge-<%= e.taken_down ? 'cancelled' : e.status %>"><%= e.taken_down ? 'taken down' : e.status %></span>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="card mt">
+    <div class="section-title"><h2>Recent registrations</h2></div>
+    <% if (!recent.length) { %>
+      <div class="empty small">No registrations yet. Publish an event and share its link.</div>
+    <% } else { %>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Event</th><th>Ticket</th><th>When</th></tr></thead>
+        <tbody>
+          <% recent.forEach(function (r) { %>
+            <tr>
+              <td><a href="/org/events/<%= r.event_id %>/participants/<%= r.id %>"><strong><%= r.name %></strong></a></td>
+              <td><%= r.email %></td><td><%= r.event_name %></td><td><span class="badge"><%= r.ticket_name %></span></td><td><%= fmtDateTime(r.created_at) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </div>
+<% } %>
+<%- include('../partials/foot') %>

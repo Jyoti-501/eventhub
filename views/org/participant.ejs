@@ -1,0 +1,20 @@
+<%- include('../partials/head', { title: reg.name }) %>
+<%- include('../partials/event-steps', { active: 'participants' }) %>
+<div class="card medium">
+  <a class="back" href="/org/events/<%= event.id %>/participants"><%- icon('back') %> All participants</a>
+  <h2 class="mt"><%= reg.name %></h2>
+  <dl class="kv">
+    <dt>Registration ID</dt><dd><code><%= reg.reg_code %></code></dd>
+    <dt>Registered</dt><dd><%= fmtDateTime(reg.created_at) %></dd>
+    <dt>Ticket category</dt><dd><%= reg.ticket_name %></dd>
+    <dt>Email</dt><dd><a href="mailto:<%= reg.email %>"><%= reg.email %></a></dd>
+    <dt>Phone</dt><dd><%= reg.phone || '—' %></dd>
+    <% answers.forEach(function (a) { %>
+      <dt><%= a.label %></dt>
+      <dd><% if (a.type === 'file' && a.file) { %><a href="/org/events/<%= event.id %>/participants/<%= reg.id %>/files/<%= a.key %>"><%- icon('download') %> <%= a.value %></a> <span class="muted small">(<%= Math.max(1, Math.round((a.size || 0) / 1024)) %> KB)</span>
+          <% } else { %><%= displayValue(a.value) || '—' %><% } %></dd>
+    <% }) %>
+  </dl>
+  <p class="small mt"><a href="/ticket/<%= reg.reg_code %>" target="_blank" rel="noopener">Open participant's ticket</a></p>
+</div>
+<%- include('../partials/foot') %>

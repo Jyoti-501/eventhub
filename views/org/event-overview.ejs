@@ -1,0 +1,87 @@
+<%- include('../partials/head', { title: event.name }) %>
+<%- include('../partials/event-steps', { active: 'publish' }) %>
+<% const base = '/org/events/' + event.id; const max = Math.max.apply(null, series.map(function (s) { return s.count; }).concat([1])); %>
+
+<% if (event.taken_down) { %><div class="alert alert-error">This event was taken down by the platform admin. It is not publicly visible.</div><% } %>
+
+<div class="grid grid-4 mb">
+  <div class="card stat"><div class="num"><%= stats.total %></div><div class="lbl">Total registrations</div></div>
+  <div class="card stat"><div class="num"><%= stats.seatsRemaining === Infinity ? '∞' : stats.seatsRemaining %></div><div class="lbl">Seats remaining</div></div>
+  <div class="card stat"><div class="num"><%= stats.capacity == null ? 'No limit' : stats.capacity %></div><div class="lbl">Event capacity</div></div>
+  <div class="card stat">
+    <div class="num" style="font-size:1.35rem;line-height:1.15"><%= state.open ? 'Open' : 'Closed: ' + (state.reason || '').replace('_', ' ') %></div>
+    <div class="lbl">Registration status</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Public link</h2>
+    <% if (event.status === 'published' && !event.taken_down) { %>
+      <div class="copybox"><input type="text" readonly value="<%= publicUrl %>" id="public-url"><button class="btn btn-ghost" type="button" data-copy="#public-url">Copy</button></div>
+      <p class="small mt"><a href="/event/<%= event.slug %>" target="_blank" rel="noopener">Open public page</a></p>
+    <% } else { %>
+      <p class="muted">Not live yet. Your link will be <code><%= publicUrl %></code> once published. Use <strong>Preview page</strong> to see how it looks.</p>
+    <% } %>
+
+    <h2 class="mt">Checklist</h2>
+    <ul class="small" style="padding-left:18px;line-height:1.9">
+      <li>Event details added</li>
+      <li><a href="<%= base %>/page">Landing page</a>: customize sections and look</li>
+      <li><a href="<%= base %>/form">Registration form</a>: <%= fieldCount %> custom field<%= fieldCount === 1 ? '' : 's' %> (name &amp; email are always collected)</li>
+      <li><a href="<%= base %>/tickets">Tickets</a>: <%= stats.tickets.length %> categor<%= stats.tickets.length === 1 ? 'y' : 'ies' %></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Event actions</h2>
+    <div class="row gap wrap">
+      <% if (event.status === 'published') { %>
+        <form method="post" action="<%= base %>/unpublish" class="inline" data-loading><button class="btn btn-ghost" type="submit">Unpublish</button></form>
+      <% } else if (event.status !== 'cancelled' && !event.taken_down) { %>
+        <form method="post" action="<%= base %>/publish" class="inline" data-loading><button class="btn" type="submit">Publish event</button></form>
+      <% } %>
+      <% if (event.status !== 'cancelled') { %>
+        <% if (event.reg_closed) { %>
+          <form method="post" action="<%= base %>/reopen" class="inline" data-loading><button class="btn btn-ghost" type="submit">Reopen registrations</button></form>
+        <% } else { %>
+          <form method="post" action="<%= base %>/close" class="inline" data-confirm="Close registrations? Visitors will no longer be able to register."><button class="btn btn-ghost" type="submit">Close registrations</button></form>
+        <% } %>
+        <form method="post" action="<%= base %>/cancel" class="inline" data-confirm="Cancel this event? The public page will show a cancellation notice."><button class="btn btn-outline-danger" type="submit">Cancel event</button></form>
+      <% } %>
+    </div>
+    <p class="muted small mt">Registrations also stop automatically when seats run out or the registration end date passes.</p>
+  </div>
+</div>
+
+<div class="grid grid-2 mt">
+  <div class="card">
+    <h2>Registrations per ticket category</h2>
+    <% if (!stats.tickets.length) { %><div class="empty small">No ticket categories yet. <a href="<%= base %>/tickets">Add one</a>.</div><% } %>
+    <% stats.tickets.forEach(function (t) { %>
+      <div style="margin-bottom:14px">
+        <div class="row between small"><strong><%= t.name %></strong><span><%= t.registered %> / <%= t.quantity %> · <%= t.remaining %> left</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:<%= t.quantity ? Math.min(100, Math.round(t.registered / t.quantity * 100)) : 0 %>%"></div></div>
+      </div>
+    <% }) %>
+  </div>
+  <div class="card">
+    <h2>Registrations, last 14 days</h2>
+    <div class="chart" role="img" aria-label="Registrations per day for the last 14 days">
+      <% series.forEach(function (s) { %>
+        <div class="col <%= s.count ? '' : 'zero' %>" title="<%= s.day %>: <%= s.count %>"><span><%= s.count || '' %></span><i style="height:<%= Math.round(s.count / max * 100) %>%"></i></div>
+      <% }) %>
+    </div>
+    <div class="row between small muted"><span><%= fmtDate(series[0].day) %></span><span>Today</span></div>
+  </div>
+</div>
+
+<div class="card danger-zone mt">
+  <h2>Danger zone</h2>
+  <p class="muted small">Deleting removes the event, its page, form, tickets and all <%= stats.total %> registrations permanently.</p>
+  <form method="post" action="<%= base %>/delete" class="row gap wrap" data-confirm="Delete this event permanently? This cannot be undone.">
+    <input type="text" name="confirm_name" placeholder="Type the event name to confirm" style="max-width:340px" required autocomplete="off">
+    <button class="btn btn-danger" type="submit">Delete event</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

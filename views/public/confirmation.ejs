@@ -1,0 +1,30 @@
+<%- include('../partials/head', { title: 'You are registered' }) %>
+<div class="center" style="margin-top:6px">
+  <h1 style="margin-bottom:4px">You're in, <%= reg.name.split(' ')[0] %>.</h1>
+  <p class="muted">A confirmation email is on its way to <strong><%= reg.email %></strong>.</p>
+</div>
+<div class="tix-wrap">
+  <div class="tix" style="--notch: 46%">
+    <div class="tix-top">
+      <img class="art" src="<%= artFor({ banner: reg.banner, category: reg.category }) %>" alt="">
+      <span class="kicker"><%- icon('check') %> Registration confirmed</span>
+      <h1><%= reg.event_name %></h1>
+      <div style="font-weight:600"><%= fmtDate(reg.event_date) %>, <%= fmtTime(reg.start_time) %> to <%= fmtTime(reg.end_time) %></div>
+    </div>
+    <div class="tix-body">
+      <div class="small muted" style="margin-bottom:6px">Your registration ID</div>
+      <div class="code"><%= reg.reg_code %></div>
+      <dl class="kv ticket-facts" style="grid-template-columns:96px 1fr">
+        <dt>Ticket</dt><dd><%= reg.ticket_name %></dd>
+        <dt>Name</dt><dd><%= reg.name %></dd>
+        <dt>Where</dt><dd><%= reg.mode === 'online' ? 'Online: ' : '' %><%= reg.venue %></dd>
+      </dl>
+    </div>
+  </div>
+</div>
+<div class="row gap wrap no-print" style="justify-content:center">
+  <a class="btn btn-lg" href="/ticket/<%= reg.reg_code %>"><%- icon('qr') %> Get your QR ticket</a>
+  <a class="btn btn-lg btn-ghost" href="/event/<%= reg.slug %>">Back to event page</a>
+</div>
+<p class="muted small center mt">Keep this page or your email. Show the ID or QR code at the entrance.</p>
+<%- include('../partials/foot') %>

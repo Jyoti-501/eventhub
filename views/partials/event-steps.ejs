@@ -1,0 +1,27 @@
+<%# Shared header for every event screen: title, status, and the step-by-step flow. Needs: event, active %>
+<%
+  const base = '/org/events/' + event.id;
+  const steps = [
+    { id: 'details', label: 'Details', href: base + '/edit' },
+    { id: 'page', label: 'Landing page', href: base + '/page' },
+    { id: 'form', label: 'Registration form', href: base + '/form' },
+    { id: 'tickets', label: 'Tickets', href: base + '/tickets' },
+    { id: 'publish', label: 'Publish & manage', href: base },
+  ];
+  const statusLabel = event.taken_down ? 'Taken down' : event.status;
+%>
+<div class="event-head">
+  <div>
+    <a class="back" href="/org/events"><%- icon('back') %> All events</a>
+    <h1><%= event.name %> <span class="badge badge-<%= event.taken_down ? 'cancelled' : event.status %>"><%= statusLabel %></span></h1>
+  </div>
+  <div class="row gap">
+    <a class="btn btn-ghost btn-sm" href="<%= base %>/preview" target="_blank" rel="noopener"><%- icon('eye') %> Preview page</a>
+    <a class="btn btn-ghost btn-sm" href="<%= base %>/participants"><%- icon('users') %> Participants</a>
+  </div>
+</div>
+<ol class="steps">
+  <% steps.forEach(function (s, i) { %>
+    <li class="<%= active === s.id ? 'active' : '' %>"><a href="<%= s.href %>"><span class="n"><%= i + 1 %></span><span class="t"><%= s.label %></span></a></li>
+  <% }) %>
+</ol>

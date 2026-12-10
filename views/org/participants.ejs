@@ -1,0 +1,50 @@
+<%- include('../partials/head', { title: 'Participants · ' + event.name }) %>
+<%- include('../partials/event-steps', { active: 'participants' }) %>
+<% const base = '/org/events/' + event.id; const pageLink = function (p) { return base + '/participants?' + (qs ? qs + '&' : '') + 'page=' + p; }; %>
+
+<div class="card mb">
+  <form method="get" action="<%= base %>/participants" class="grid grid-4" style="align-items:end">
+    <div class="field" style="margin:0"><label for="q">Search</label><input id="q" type="search" name="q" value="<%= q.q %>" placeholder="Name, email, phone or ID" maxlength="100"></div>
+    <div class="field" style="margin:0"><label for="ticket">Ticket category</label>
+      <select id="ticket" name="ticket"><option value="">All categories</option>
+        <% tickets.forEach(function (t) { %><option value="<%= t.id %>" <%= String(t.id) === q.ticket ? 'selected' : '' %>><%= t.name %></option><% }) %>
+      </select></div>
+    <div class="field" style="margin:0"><label for="from">Registered from</label><input id="from" type="date" name="from" value="<%= q.from %>"></div>
+    <div class="field" style="margin:0"><label for="to">Registered to</label><input id="to" type="date" name="to" value="<%= q.to %>"></div>
+    <div class="row gap" style="grid-column:1/-1">
+      <button class="btn btn-sm" type="submit">Apply filters</button>
+      <a class="btn btn-ghost btn-sm" href="<%= base %>/participants">Clear</a>
+      <span class="muted small" style="margin-left:auto"><%= total %> of <%= overall %> shown</span>
+      <a class="btn btn-ghost btn-sm" href="<%= base %>/participants.csv<%= qs ? '?' + qs : '' %>"><%- icon('download') %> Export CSV</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <% if (!overall) { %>
+    <div class="empty"><img class="art" src="/img/cat/meetup.svg" alt="" style="border-radius:50%;object-fit:cover"><h2>No registrations yet</h2><p class="small">Publish the event and share its link to start collecting registrations.</p></div>
+  <% } else if (!rows.length) { %>
+    <div class="empty"><h2>No matches</h2><p>No participants match these filters. Try clearing them.</p></div>
+  <% } else { %>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Reg. ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Ticket</th><th>Registered</th><th></th></tr></thead>
+      <tbody>
+        <% rows.forEach(function (r) { %>
+          <tr>
+            <td><code><%= r.reg_code %></code></td><td><%= r.name %></td><td><%= r.email %></td><td><%= r.phone || '—' %></td>
+            <td><%= r.ticket_name %></td><td><%= fmtDateTime(r.created_at) %></td>
+            <td class="right"><a class="btn btn-ghost btn-sm" href="<%= base %>/participants/<%= r.id %>">Details</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+    <% if (pages > 1) { %>
+      <div class="row between mt small">
+        <% if (page > 1) { %><a class="btn btn-ghost btn-sm" href="<%= pageLink(page - 1) %>">Previous</a><% } else { %><span></span><% } %>
+        <span class="muted">Page <%= page %> of <%= pages %></span>
+        <% if (page < pages) { %><a class="btn btn-ghost btn-sm" href="<%= pageLink(page + 1) %>">Next</a><% } else { %><span></span><% } %>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

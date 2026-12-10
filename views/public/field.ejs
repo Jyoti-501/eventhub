@@ -1,0 +1,41 @@
+<%# One dynamic registration field. Locals: f (field def), values (raw body), errors %>
+<%
+  const _name = 'field_' + f.key;
+  const _raw = values[_name];
+  const _val = typeof _raw === 'string' ? _raw : '';
+  const _arr = [].concat(_raw === undefined ? [] : _raw);
+  const _err = errors[f.key];
+  const _group = f.type === 'radio' || f.type === 'checkbox';
+%>
+<div class="field <%= _err ? 'has-error' : '' %>" <%- f.type === 'checkbox' && f.required ? 'data-checkbox-required' : '' %>>
+  <% if (_group) { %><div class="lbl"><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></div>
+  <% } else { %><label for="<%= _name %>"><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></label><% } %>
+
+  <% if (f.type === 'textarea') { %>
+    <textarea id="<%= _name %>" name="<%= _name %>" maxlength="<%= f.max || 5000 %>" <%- f.min ? 'minlength="' + f.min + '"' : '' %> <%- f.required ? 'required' : '' %>><%= _val %></textarea>
+  <% } else if (f.type === 'dropdown') { %>
+    <select id="<%= _name %>" name="<%= _name %>" <%- f.required ? 'required' : '' %>>
+      <option value="">Select…</option>
+      <% f.options.forEach(function (o) { %><option value="<%= o %>" <%= _val === o ? 'selected' : '' %>><%= o %></option><% }) %>
+    </select>
+  <% } else if (f.type === 'radio') { %>
+    <% f.options.forEach(function (o) { %>
+      <label class="choice"><input type="radio" name="<%= _name %>" value="<%= o %>" <%= _val === o ? 'checked' : '' %> <%- f.required ? 'required' : '' %>> <%= o %></label>
+    <% }) %>
+  <% } else if (f.type === 'checkbox') { %>
+    <% f.options.forEach(function (o) { %>
+      <label class="choice"><input type="checkbox" name="<%= _name %>" value="<%= o %>" <%= _arr.indexOf(o) !== -1 ? 'checked' : '' %>> <%= o %></label>
+    <% }) %>
+  <% } else if (f.type === 'file') { %>
+    <input id="<%= _name %>" name="<%= _name %>" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf,image/png,image/jpeg" <%- f.required ? 'required' : '' %>>
+    <div class="hint">PDF, PNG, JPG or DOCX, up to 5 MB.</div>
+  <% } else if (f.type === 'number') { %>
+    <input id="<%= _name %>" name="<%= _name %>" type="number" step="any" value="<%= _val %>" <%- f.min !== null ? 'min="' + f.min + '"' : '' %> <%- f.max !== null ? 'max="' + f.max + '"' : '' %> <%- f.required ? 'required' : '' %>>
+  <% } else if (f.type === 'phone') { %>
+    <input id="<%= _name %>" name="<%= _name %>" type="tel" value="<%= _val %>" maxlength="25" pattern="\+?[0-9\s\-\(\)]{7,20}" title="Enter a valid phone number" autocomplete="tel" <%- f.required ? 'required' : '' %>>
+  <% } else { %>
+    <input id="<%= _name %>" name="<%= _name %>" type="<%= f.type === 'email' ? 'email' : (f.type === 'date' ? 'date' : 'text') %>" value="<%= _val %>"
+      <%- f.type === 'text' ? 'maxlength="' + (f.max || 255) + '"' : '' %> <%- f.type === 'text' && f.min ? 'minlength="' + f.min + '"' : '' %> <%- f.required ? 'required' : '' %>>
+  <% } %>
+  <% if (_err) { %><div class="field-error"><%= _err %></div><% } %>
+</div>

@@ -1,0 +1,12 @@
+<%- include('../partials/head', { title: 'Admin login' }) %>
+<div class="card narrow">
+  <h1>Platform admin</h1>
+  <p class="muted small">Restricted area. Organization accounts cannot sign in here.</p>
+  <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/admin/login" data-loading>
+    <%- include('../partials/input', { name: 'email', label: 'Admin email', type: 'email', required: true, values: { email: email }, errors: {} }) %>
+    <%- include('../partials/input', { name: 'password', label: 'Password', type: 'password', required: true, errors: {}, attrs: 'autocomplete="current-password"' }) %>
+    <button class="btn" type="submit" style="width:100%">Log in</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

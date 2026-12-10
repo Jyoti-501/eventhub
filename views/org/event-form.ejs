@@ -1,0 +1,73 @@
+<%- include('../partials/head', { title: isEdit ? 'Edit event' : 'New event' }) %>
+<% if (isEdit) { %>
+  <%- include('../partials/event-steps', { active: 'details' }) %>
+<% } else { %>
+  <div class="page-head"><div><a class="back" href="/org/events"><%- icon('back') %> All events</a><h1>Create a new event</h1>
+  <div class="muted">Step 1 of 5. Start with the basics. You build the landing page, form and tickets next.</div></div></div>
+<% } %>
+
+<form class="card" method="post" action="<%= isEdit ? '/org/events/' + event.id + '/edit' : '/org/events' %>" enctype="multipart/form-data" data-loading>
+  <% if (Object.keys(errors).length) { %><div class="alert alert-error" role="alert">Please fix the highlighted fields.</div><% } %>
+
+  <div class="form-section"><h2>Basic details</h2></div>
+  <%- include('../partials/input', { name: 'name', label: 'Event name', type: 'text', required: true, attrs: 'maxlength="120"' }) %>
+  <%- include('../partials/input', { name: 'description', label: 'Description', type: 'textarea', required: true, attrs: 'maxlength="5000"', hint: 'Shown in the "About" section of the landing page by default' }) %>
+  <div class="form-grid">
+    <%- include('../partials/input', { name: 'category', label: 'Category', type: 'select', required: true, options: categories }) %>
+    <div class="field <%= errors.mode ? 'has-error' : '' %>">
+      <label>Event type <span class="req">*</span></label>
+      <label class="choice"><input type="radio" name="mode" value="offline" <%= values.mode !== 'online' ? 'checked' : '' %>> Offline (in person)</label>
+      <label class="choice"><input type="radio" name="mode" value="online" <%= values.mode === 'online' ? 'checked' : '' %>> Online</label>
+    </div>
+    <%- include('../partials/input', { name: 'event_date', label: 'Date', type: 'date', required: true, attrs: isEdit ? '' : 'min="' + todayLocal() + '"' }) %>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:0 12px">
+      <%- include('../partials/input', { name: 'start_time', label: 'Start time', type: 'time', required: true }) %>
+      <%- include('../partials/input', { name: 'end_time', label: 'End time', type: 'time', required: true }) %>
+    </div>
+  </div>
+  <%- include('../partials/input', { name: 'venue', label: 'Venue / location (or meeting link for online events)', type: 'text', required: true, attrs: 'maxlength="300"' }) %>
+
+  <div class="form-section"><h2>Organizer and contact</h2></div>
+  <div class="form-grid">
+    <%- include('../partials/input', { name: 'organizer_name', label: 'Organizer name', type: 'text', required: true, attrs: 'maxlength="120"' }) %>
+    <%- include('../partials/input', { name: 'contact_email', label: 'Contact email', type: 'email', required: true, attrs: 'maxlength="254"' }) %>
+    <%- include('../partials/input', { name: 'contact_phone', label: 'Contact phone (optional)', type: 'tel', attrs: 'maxlength="25"' }) %>
+  </div>
+
+  <div class="form-section"><h2>Banner and logo</h2></div>
+  <div class="form-grid">
+    <div>
+      <%- include('../partials/input', { name: 'banner', label: 'Event banner', type: 'file', hint: 'Wide image works best (e.g. 1600×600). Max 3 MB.' }) %>
+      <% if (values.banner) { %><img class="thumb" src="<%= values.banner %>" alt="Current banner"><% } %>
+    </div>
+    <div>
+      <%- include('../partials/input', { name: 'logo', label: 'Event logo', type: 'file', hint: 'Square image. Max 3 MB.' }) %>
+      <% if (values.logo) { %><img class="thumb" src="<%= values.logo %>" alt="Current logo"><% } %>
+    </div>
+  </div>
+
+  <div class="form-section"><h2>Promo video and gallery</h2></div>
+  <%- include('../partials/input', { name: 'promo_video', label: 'Promo video link (optional)', type: 'url', attrs: 'maxlength="300" placeholder="https://www.youtube.com/watch?v=..."', hint: 'YouTube or Vimeo. It plays on your landing page in the Video section.' }) %>
+  <%
+    const _gal = (function () { try { return JSON.parse(values.gallery_json || '[]'); } catch (e) { return []; } })();
+  %>
+  <div class="field <%= errors.gallery ? 'has-error' : '' %>">
+    <label for="gallery">Event gallery (up to 6 images)</label>
+    <input id="gallery" name="gallery" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif">
+    <div class="hint">Each image up to 3 MB. Shown in the Gallery section of your landing page.</div>
+    <% if (errors.gallery) { %><div class="field-error"><%= errors.gallery %></div><% } %>
+    <% if (isEdit && _gal.length) { %>
+      <div class="gallery-edit">
+        <% _gal.forEach(function (g) { %>
+          <label class="gal-item"><img class="thumb" src="<%= g %>" alt="Gallery image"><span class="choice small"><input type="checkbox" name="remove_gallery" value="<%= g %>"> Remove</span></label>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="row gap mt">
+    <button class="btn" type="submit"><%= isEdit ? 'Save changes' : 'Create event & continue' %></button>
+    <a class="btn btn-ghost" href="<%= isEdit ? '/org/events/' + event.id : '/org' %>">Cancel</a>
+  </div>
+</form>
+<%- include('../partials/foot') %>

@@ -1,0 +1,8 @@
+<%- include('partials/head', { title: status + ' error' }) %>
+<div class="card empty narrow">
+  <img class="art" src="/img/cat/other.svg" alt="" style="border-radius:50%;object-fit:cover">
+  <h1><%= status === 404 ? 'Page not found' : 'Something went wrong' %></h1>
+  <p><%= message %></p>
+  <a class="btn" href="/">Go to home</a>
+</div>
+<%- include('partials/foot') %>

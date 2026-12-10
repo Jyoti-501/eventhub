@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= page.headline %> | <%= org.name %></title>
+  <meta name="description" content="<%= (event.description || '').slice(0, 160) %>">
+  <meta property="og:title" content="<%= page.headline %>">
+  <meta property="og:description" content="<%= (page.tagline || event.description || '').slice(0, 160) %>">
+  <% if (page.heroImage) { %><meta property="og:image" content="<%= page.heroImage %>"><% } %>
+  <meta name="theme-color" content="<%= page.theme.primary %>">
+  <% if (preview) { %><meta name="robots" content="noindex"><% } %>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <style>:root{--primary:<%= page.theme.primary %>;--accent:<%= page.theme.accent %>;--bg:<%= page.theme.background %>;--text:<%= page.theme.text %>;--on-primary:<%= onPrimary %>;--on-accent:<%= onAccent %>;--font:'<%= page.theme.font %>',system-ui,sans-serif;}</style>
+</head>
+<body class="tpl-<%= page.template %>">
+<%- include('../partials/icons') %>
+<%
+  const seatsLeft = stats.seatsRemaining;
+  const showForm = preview || state.open;
+  const canRegister = state.open || preview;
+  const sections = page.sections.filter(function (s) { return s.visible !== false && hasContent(s, event); });
+%>
+<% if (preview) { %>
+  <div class="preview-bar">Preview: only you can see this page. <a href="/org/events/<%= event.id %>/page">Back to editor</a> <a href="/org/events/<%= event.id %>">Manage event</a></div>
+<% } %>
+
+<header class="lp-hero <%= page.heroImage ? 'has-img' : 'no-img' %>">
+  <div class="lp-media" aria-hidden="true">
+    <% if (page.heroImage) { %><img src="<%= page.heroImage %>" alt=""><% } %>
+    <span class="shape s1"></span><span class="shape s2"></span>
+  </div>
+  <div class="lp-hero-inner">
+    <div class="lp-host">
+      <% if (event.logo) { %><img src="<%= event.logo %>" alt="" width="44" height="44"><% } else if (org.logo) { %><img src="<%= org.logo %>" alt="" width="44" height="44"><% } %>
+      <span><%= event.category %> hosted by <strong><%= org.name %></strong></span>
+    </div>
+    <h1><%= page.headline %></h1>
+    <% if (page.tagline) { %><p class="lp-tagline"><%= page.tagline %></p><% } %>
+    <ul class="lp-chips">
+      <li><%- icon('calendar') %> <%= fmtDate(event.event_date) %></li>
+      <li><%- icon('clock') %> <%= fmtTime(event.start_time) %> to <%= fmtTime(event.end_time) %></li>
+      <li><%- icon(event.mode === 'online' ? 'globe' : 'pin') %> <%= event.mode === 'online' ? 'Online' : event.venue %></li>
+    </ul>
+    <% if (event.status === 'cancelled') { %>
+      <div class="lp-notice">This event has been cancelled.</div>
+    <% } else if (canRegister) { %>
+      <div class="lp-cta-row">
+        <a class="lp-cta" href="#register">Register for free</a>
+        <% if (seatsLeft !== Infinity) { %><span class="lp-seats"><%= seatsLeft %> seat<%= seatsLeft === 1 ? '' : 's' %> left</span><% } %>
+      </div>
+    <% } else { %>
+      <div class="lp-notice"><%= state.message %></div>
+    <% } %>
+  </div>
+</header>
+
+<main class="lp-main">
+  <% sections.forEach(function (s) { %>
+    <section class="lp-section lp-sec-<%= s.type %>" id="<%= s.id %>">
+      <h2><%= s.title %></h2>
+      <% if (s.type === 'about') { %>
+        <p class="pre lp-about"><%= s.text %></p>
+
+      <% } else if (s.type === 'highlights') { %>
+        <ul class="lp-highlights"><% s.items.filter(function (i) { return i.text; }).forEach(function (i) { %><li><%- icon('spark') %><span><%= i.text %></span></li><% }) %></ul>
+
+      <% } else if (s.type === 'schedule') { %>
+        <ol class="lp-timeline">
+          <% s.items.filter(function (i) { return i.title || i.time; }).forEach(function (i) { %>
+            <li><span class="time"><%= i.time %></span><div><strong><%= i.title %></strong><% if (i.desc) { %><p class="pre"><%= i.desc %></p><% } %></div></li>
+          <% }) %>
+        </ol>
+
+      <% } else if (s.type === 'speakers') { %>
+        <div class="lp-cards">
+          <% s.items.filter(function (i) { return i.name; }).forEach(function (i) { %>
+            <div class="lp-person">
+              <% if (i.image) { %><img src="<%= i.image %>" alt="<%= i.name %>" loading="lazy"><% } else { %><div class="avatar"><%= i.name.charAt(0).toUpperCase() %></div><% } %>
+              <strong><%= i.name %></strong><% if (i.role) { %><span class="role"><%= i.role %></span><% } %><% if (i.bio) { %><p class="pre"><%= i.bio %></p><% } %>
+            </div>
+          <% }) %>
+        </div>
+
+      <% } else if (s.type === 'sponsors') { %>
+        <div class="lp-sponsors">
+          <% s.items.filter(function (i) { return i.name || i.image; }).forEach(function (i) { %>
+            <% if (i.url) { %><a href="<%= i.url %>" target="_blank" rel="noopener noreferrer nofollow" class="sponsor"><% } else { %><span class="sponsor"><% } %>
+              <% if (i.image) { %><img src="<%= i.image %>" alt="<%= i.name %>" loading="lazy"><% } else { %><%= i.name %><% } %>
+            <% if (i.url) { %></a><% } else { %></span><% } %>
+          <% }) %>
+        </div>
+
+      <% } else if (s.type === 'gallery') { %>
+        <div class="lp-gallery count-<%= Math.min(event.gallery.length, 6) %>">
+          <% event.gallery.forEach(function (g, n) { %>
+            <a href="<%= g %>" target="_blank" rel="noopener"><img src="<%= g %>" alt="<%= event.name %> photo <%= n + 1 %>" loading="lazy"></a>
+          <% }) %>
+        </div>
+
+      <% } else if (s.type === 'video') { %>
+        <div class="lp-video"><iframe src="<%= event.video.embed %>" title="<%= event.name %> promo video on <%= event.video.provider %>" loading="lazy" allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>
+
+      <% } else if (s.type === 'venue') { %>
+        <% if (s.text) { %><p class="pre"><%= s.text %></p><% } %>
+        <% if (s.mapUrl) { %><p><a class="lp-link" href="<%= s.mapUrl %>" target="_blank" rel="noopener noreferrer"><%- icon('pin') %> Open map or link</a></p><% } %>
+
+      <% } else if (s.type === 'faqs') { %>
+        <div class="lp-faqs">
+          <% s.items.filter(function (i) { return i.q; }).forEach(function (i) { %>
+            <details><summary><%= i.q %></summary><p class="pre"><%= i.a %></p></details>
+          <% }) %>
+        </div>
+
+      <% } else if (s.type === 'contact') { %>
+        <% if (s.text) { %><p class="pre"><%= s.text %></p><% } %>
+        <p class="lp-contact"><% if (s.email) { %><a class="lp-link" href="mailto:<%= s.email %>"><%- icon('mail') %> <%= s.email %></a><% } %>
+           <% if (s.phone) { %><a class="lp-link" href="tel:<%= s.phone.replace(/[^0-9+]/g, '') %>"><%= s.phone %></a><% } %></p>
+      <% } %>
+    </section>
+  <% }) %>
+
+  <section class="lp-register" id="register">
+    <div class="lp-reg-head">
+      <h2>Get your free ticket</h2>
+      <p>Hosted by <strong><%= org.name %></strong>.<% if (event.reg_end && state.open) { %> Registration closes on <%= fmtDate(event.reg_end) %>.<% } %></p>
+    </div>
+
+    <% if (!showForm) { %>
+      <div class="lp-notice block"><%= state.message %></div>
+    <% } else { %>
+      <% if (preview && !state.open) { %><div class="lp-notice block">Preview only. This form is switched off while the event is <%= event.status %>.</div><% } %>
+      <% if (formError) { %><div class="lp-error" role="alert"><%= formError %></div><% } %>
+
+      <form method="post" action="/event/<%= event.slug %>/register" class="lp-form" data-loading<%- fields.some(function (x) { return x.type === 'file'; }) ? ' enctype="multipart/form-data"' : '' %>>
+        <h3>Your details</h3>
+        <div class="grid2">
+          <div class="field <%= errors.full_name ? 'has-error' : '' %>"><label for="full_name">Full name <span class="req">*</span></label>
+            <input id="full_name" name="full_name" type="text" maxlength="100" required autocomplete="name" value="<%= values.full_name || '' %>">
+            <% if (errors.full_name) { %><div class="field-error"><%= errors.full_name %></div><% } %></div>
+          <div class="field <%= errors.email ? 'has-error' : '' %>"><label for="email">Email <span class="req">*</span></label>
+            <input id="email" name="email" type="email" maxlength="254" required autocomplete="email" value="<%= values.email || '' %>">
+            <% if (errors.email) { %><div class="field-error"><%= errors.email %></div><% } %></div>
+        </div>
+
+        <h3>Pick your ticket</h3>
+        <div class="field <%= errors.ticket ? 'has-error' : '' %>">
+          <div class="tickets">
+            <% stats.tickets.forEach(function (t) { const left = Math.min(t.remaining, seatsLeft); const full = left <= 0; %>
+              <label class="ticket-opt <%= full ? 'full' : '' %>">
+                <input type="radio" name="ticket" value="<%= t.id %>" required <%= full ? 'disabled' : '' %> <%= String(values.ticket) === String(t.id) ? 'checked' : '' %>>
+                <span class="tinfo"><b><%= t.name %></b><% if (t.description) { %><small><%= t.description %></small><% } %></span>
+                <em><%= full ? 'Sold out' : left + ' left' %></em>
+              </label>
+            <% }) %>
+          </div>
+          <% if (errors.ticket) { %><div class="field-error"><%= errors.ticket %></div><% } %>
+        </div>
+
+        <% if (fields.length) { %>
+          <h3>A bit more about you</h3>
+          <% fields.forEach(function (f) { %><%- include('field', { f: f, values: values, errors: errors }) %><% }) %>
+        <% } %>
+
+        <button class="lp-cta wide" type="submit" <%= preview ? 'disabled' : '' %>>Complete registration</button>
+      </form>
+    <% } %>
+  </section>
+</main>
+
+<footer class="lp-footer">
+  <strong><%= event.name %></strong>
+  <span>Organized by <%= org.name %>. Pages powered by <a href="/">EventHub</a>.</span>
+</footer>
+
+<% if (canRegister && event.status !== 'cancelled') { %>
+  <div class="lp-sticky"><span><% if (seatsLeft !== Infinity) { %><%= seatsLeft %> seat<%= seatsLeft === 1 ? '' : 's' %> left<% } else { %>Free to attend<% } %></span><a class="lp-cta" href="#register">Register</a></div>
+<% } %>
+<script src="/js/app.js"></script>
+</body>
+</html>

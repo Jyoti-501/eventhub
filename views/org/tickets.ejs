@@ -1,0 +1,16 @@
+<%- include('../partials/head', { title: 'Tickets · ' + event.name }) %>
+<%- include('../partials/event-steps', { active: 'tickets' }) %>
+
+<div class="builder-bar">
+  <div><strong>Ticket categories &amp; capacity</strong> <span class="status-text" id="status">No changes yet</span></div>
+  <div class="row gap">
+    <button class="btn btn-sm" type="button" id="save-btn">Save tickets</button>
+    <a class="btn btn-ghost btn-sm" href="/org/events/<%= event.id %>">Next: publish</a>
+  </div>
+</div>
+
+<noscript><div class="alert alert-error">This screen needs JavaScript enabled.</div></noscript>
+<div id="builder"><div class="empty">Loading…</div></div>
+
+<script type="application/json" id="builder-data"><%- safeJson(builder) %></script>
+<%- include('../partials/foot', { scripts: ['/js/builder-common.js', '/js/ticket-builder.js'] }) %>

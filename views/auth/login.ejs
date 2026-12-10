@@ -1,0 +1,25 @@
+<%- include('../partials/head', { title: 'Log in', wide: true }) %>
+<div class="auth">
+  <aside class="auth-art">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <h2>Welcome back. Your guests are waiting.</h2>
+    <ul>
+      <li><%- icon('users') %> See who registered since you left</li>
+      <li><%- icon('ticket') %> Check how many seats are left</li>
+      <li><%- icon('download') %> Export your guest list in one click</li>
+    </ul>
+  </aside>
+  <section class="auth-form"><div class="inner">
+    <% if (locals.flash) { %><%- include('../partials/flash') %><% } %>
+    <h1>Log in</h1>
+    <p class="muted">Use the email you signed up with.</p>
+    <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+    <form method="post" action="/login" data-loading>
+      <%- include('../partials/input', { name: 'email', label: 'Email', type: 'email', required: true, errors: {}, attrs: 'autocomplete="email" autofocus' }) %>
+      <%- include('../partials/input', { name: 'password', label: 'Password', type: 'password', required: true, errors: {}, attrs: 'autocomplete="current-password"' }) %>
+      <button class="btn btn-lg" type="submit" style="width:100%">Log in</button>
+    </form>
+    <p class="muted center mt">New to EventHub? <a href="/signup">Create an organization account</a></p>
+  </div></section>
+</div>
+<%- include('../partials/foot') %>
