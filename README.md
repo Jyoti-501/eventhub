@@ -1,5 +1,6 @@
 # EventHub: Event Management & Registration Platform
 Live demo:https://eventhub-unmd.onrender.com
+
 Demo Video- https://drive.google.com/file/d/1mBihYKsZPHw1b2fUNz0N2daDdBfybQ6E/view?usp=drivesdk
 
 Organizations sign up, create events, build a public landing page without code, design a custom
