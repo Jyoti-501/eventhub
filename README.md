@@ -123,16 +123,7 @@ events) · QR ticket (printable / downloadable) · 3 templates · registrations-
 custom text/number validation rules · multiple event images (gallery of up to 6) and a promo video link
 (YouTube or Vimeo) · drag-and-drop reordering of landing page sections and form fields · file-upload form field.
 
-## Features skipped / known issues
 
-- Drag-and-drop uses the browser's built-in drag events, which do not work on touch screens. The up/down arrow
-  buttons are always there as the touch and keyboard alternative.
-- Event slug is generated from the name at creation and is not editable afterwards.
-- Uploaded images are not deleted from disk when replaced or when an event is deleted.
-- Email needs SMTP credentials to actually send; otherwise it is logged to the console.
-- SQLite and local uploads need a persistent disk in production. On hosts with an ephemeral filesystem, data resets
-  on redeploy (use `SEED_ON_START=true` to recreate the demo data).
-- No password reset and no email verification.
 
 ## Design notes
 
